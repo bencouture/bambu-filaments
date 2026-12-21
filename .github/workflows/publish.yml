@@ -1,5 +1,15 @@
 name: Catalog
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE*'
+      - 'README.md'
   schedule:
     - cron: '27 4 * * *'
   workflow_dispatch:
@@ -26,13 +36,14 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run sync
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm test
       - id: release
         shell: bash
         run: |
-          if git diff --quiet -- src/catalog.json; then exit 0; fi
+          if [[ "${{ github.event_name }}" != push ]] && git diff --quiet -- src/catalog.json; then exit 0; fi
           tag=$(npm version patch --no-git-tag-version --ignore-scripts)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -45,7 +56,7 @@ jobs:
     needs: sync
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' &&
-      (inputs.tag != '' || (needs.sync.result == 'success' && needs.sync.outputs.tag != '' && vars.NPM_PUBLISH == 'true'))
+      (inputs.tag != '' || (needs.sync.result == 'success' && needs.sync.outputs.tag != '' && (github.event_name == 'push' || vars.NPM_PUBLISH == 'true')))
     permissions:
       contents: read
       id-token: write

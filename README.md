@@ -64,8 +64,9 @@ versions for deliberate library changes.
 Configure npm trusted publishing for bencouture/bambu-filaments with
 `publish.yml` and no environment. For the first release or a retry, run
 Catalog on main with an existing tag such as v1.0.0. This publishes publicly.
-Set the GitHub Actions repository variable NPM_PUBLISH to true for subsequent
-automatic publishing. Leave the tag input blank for a regular sync.
+Package changes merged to main publish a patch release. Set the GitHub Actions
+repository variable NPM_PUBLISH to true to also publish catalog syncs. Leave the
+tag input blank for a regular sync.
 
 ## Source and license
 
