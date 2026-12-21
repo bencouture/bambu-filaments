@@ -1,6 +1,6 @@
 {
   "name": "@bencouture/bambu-filaments",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline Bambu Studio filament colors and family names for JavaScript and TypeScript",
   "license": "AGPL-3.0-only",
   "repository": "github:bencouture/bambu-filaments",
@@ -14,7 +14,12 @@
     },
     "./catalog.json": "./dist/catalog.json"
   },
-  "files": ["dist", "src", "tsconfig.json", "scripts"],
+  "files": [
+    "dist",
+    "src",
+    "tsconfig.json",
+    "scripts"
+  ],
   "scripts": {
     "build": "tsc",
     "test": "npm run build && tsc --noEmit --strict --module nodenext test/types.ts && node --test test/*.test.mjs",
