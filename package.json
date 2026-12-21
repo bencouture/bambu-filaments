@@ -1,6 +1,6 @@
 {
   "name": "@bencouture/bambu-filaments",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Offline Bambu Studio filament colors and family names for JavaScript and TypeScript",
   "license": "(MIT AND AGPL-3.0-only)",
   "repository": "github:bencouture/bambu-filaments",
