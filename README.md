@@ -72,4 +72,7 @@ automatic publishing. Leave the tag input blank for a regular sync.
 [Original Bambu Studio catalog](https://github.com/bambulab/BambuStudio/blob/master/resources/profiles/BBL/filament/filaments_color_codes.json)
 by Bambu Lab and contributors. See src/source.json for the exact Git revision.
 The snapshot preserves all upstream data. This package adds indexing and
-TypeScript declarations. Distributed under AGPL-3.0-only, see LICENSE.
+TypeScript declarations. The package code is licensed under MIT (see
+LICENSE-MIT). The bundled upstream catalog comes from Bambu Studio, which is
+licensed under AGPL-3.0 (see LICENSE); its separate licensing implications
+have not been resolved. Package metadata conservatively reflects both licenses.
