@@ -1,0 +1,70 @@
+name: Catalog
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Publish an existing tag (leave empty to sync)
+        type: string
+        required: false
+permissions: {}
+concurrency: catalog
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && !inputs.tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm test
+      - id: release
+        shell: bash
+        run: |
+          if git diff --quiet -- src/catalog.json; then exit 0; fi
+          tag=$(npm version patch --no-git-tag-version --ignore-scripts)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/catalog.json src/source.json package.json package-lock.json
+          git commit -m "Update Bambu catalog $tag"
+          git tag "$tag"
+          git push --atomic origin HEAD:main "refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: sync
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (inputs.tag != '' || (needs.sync.result == 'success' && needs.sync.outputs.tag != '' && vars.NPM_PUBLISH == 'true'))
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag || needs.sync.outputs.tag }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release tag
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check package version
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm publish --access public
